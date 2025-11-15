@@ -1,0 +1,56 @@
+[
+  {
+    "eventName": "page_view",
+    "userId": "user_123",
+    "platform": "mobile",
+    "properties": {
+      "from": "dashboard"
+    },
+    "timestamp": 1763216173971
+  },
+  {
+    "eventName": "purchase",
+    "userId": "user_0",
+    "platform": "web",
+    "properties": {
+      "rnd": "qr0wol"
+    },
+    "timestamp": 1763216182730
+  },
+  {
+    "eventName": "click",
+    "userId": "user_9",
+    "platform": "web",
+    "properties": {
+      "rnd": "23hpeq"
+    },
+    "timestamp": 1763216182734
+  },
+  {
+    "eventName": "signup",
+    "userId": "user_7",
+    "platform": "web",
+    "properties": {
+      "rnd": "0tt2v6"
+    },
+    "timestamp": 1763216182739
+  },
+  {
+    "eventName": "page_view",
+    "userId": "user_7",
+    "platform": "web",
+    "properties": {
+      "rnd": "gor96a"
+    },
+    "timestamp": 1763216182743
+  },
+  {
+    "eventName": "signup",
+    "userId": "user_0",
+    "platform": "mobile",
+    "properties": {
+      "rnd": "6x8ik8"
+    },
+    "timestamp": 1763216182746
+  }
+]

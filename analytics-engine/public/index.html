@@ -1,0 +1,101 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Mini Analytics Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, Roboto, "Segoe UI", Arial; margin: 18px; background: #0b0b0b; color: #dfeee3; }
+    .card { background: #111; padding: 16px; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,0.6); margin-bottom: 12px; }
+    button { padding: 10px 14px; border-radius: 8px; background: #19a974; color: white; border: none; cursor: pointer; margin-right: 8px; }
+    input, select { padding: 8px; border-radius: 8px; border: 1px solid #222; background: #0d0d0d; color: #ddd; margin-right: 8px; }
+    .muted { color: #9aa7a0; font-size: 12px; }
+    pre { background:#0a0a0a; padding:12px; border-radius:6px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <h1>Mini Analytics Engine — Dashboard</h1>
+
+  <div class="card">
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input id="userId" placeholder="user_123" value="user_123" />
+      <select id="platform">
+        <option value="web">web</option>
+        <option value="mobile">mobile</option>
+        <option value="other">other</option>
+      </select>
+      <input id="eventName" placeholder="button_clicked" value="page_view" />
+      <button id="send">Send Event</button>
+      <button id="sendRand">Send Random Events (5)</button>
+      <button id="refresh">Refresh Stats</button>
+      <a href="/export" style="text-decoration:none"><button>Download CSV</button></a>
+    </div>
+    <div class="muted" style="margin-top:8px;">Events will be posted to <code>/track</code>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Stats</h3>
+    <div id="statsArea">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h3>Recent Events (raw)</h3>
+    <div id="eventsArea"><em>Loading...</em></div>
+  </div>
+
+<script>
+  const base = '';
+  async function sendEvent(payload) {
+    const res = await fetch(base + '/track', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  }
+
+  document.getElementById('send').onclick = async () => {
+    const payload = {
+      eventName: document.getElementById('eventName').value || 'unnamed',
+      userId: document.getElementById('userId').value || ('user_' + Math.floor(Math.random()*1000)),
+      platform: document.getElementById('platform').value,
+      properties: { from: 'dashboard' }
+    };
+    const r = await sendEvent(payload);
+    console.log(r);
+    await refreshAll();
+  };
+
+  document.getElementById('sendRand').onclick = async () => {
+    const names = ['click','page_view','login','signup','purchase','scroll'];
+    for (let i=0;i<5;i++){
+      const payload = {
+        eventName: names[Math.floor(Math.random()*names.length)],
+        userId: 'user_' + Math.floor(Math.random()*10),
+        platform: Math.random() > 0.5 ? 'web' : 'mobile',
+        properties: { rnd: Math.random().toString(36).slice(2,8) }
+      };
+      await sendEvent(payload);
+    }
+    await refreshAll();
+  };
+
+  async function refreshAll(){
+    const stats = await fetch(base + '/stats').then(r=>r.json());
+    const ev = await fetch(base + '/events').then(r=>r.json());
+    document.getElementById('statsArea').innerHTML = `
+      <strong>Total events:</strong> ${stats.totalEvents} <br/>
+      <strong>Unique users:</strong> ${stats.uniqueUsers} <br/>
+      <strong>By platform:</strong> ${JSON.stringify(stats.eventsByPlatform)} <br/>
+      <strong>Top events:</strong> ${stats.topEvents.map(t=>t.eventName+'('+t.count+')').join(', ')}
+    `;
+    document.getElementById('eventsArea').innerHTML = '<pre>' + JSON.stringify(ev.events.slice(-30).reverse(), null, 2) + '</pre>';
+  }
+
+  document.getElementById('refresh').onclick = refreshAll;
+
+  // initial load
+  refreshAll();
+</script>
+</body>
+</html>
